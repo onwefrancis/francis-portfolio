@@ -5,8 +5,19 @@
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'
 
+# Width- and version-namespaced derivatives. The filename encodes the exact
+# bytes (name-width.format under /v2/), so these are safe to pin for a year.
+# A new encode means a new path, never a mutated one.
+/assets/v2/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Original, non-versioned source assets: long-lived but revalidating, because
+# the filename does not change when the file does.
 /assets/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /index.html
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
