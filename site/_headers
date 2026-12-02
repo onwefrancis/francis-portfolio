@@ -11,6 +11,9 @@
 /assets/v2/*
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/v3/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Original, non-versioned assets are listed one by one on purpose. Cloudflare
 # merges EVERY matching rule, so a `/assets/*` glob would also match
 # `/assets/v2/...` and prepend its shorter max-age ahead of the immutable one,
