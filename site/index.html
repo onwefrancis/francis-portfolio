@@ -1269,12 +1269,12 @@ img.sh.loaded{opacity:1}
         <div class="work-vis">
           <div class="frame">
             <div class="frame-bar"><span class="frame-dots"><i></i><i></i><i></i></span><span class="frame-url">careerpilot-ai-v2-dev.web.app</span></div>
-            <button class="expand cp-shot" data-full-avif="/assets/v3/careerpilot-desktop-full.avif" data-full-webp="/assets/v3/careerpilot-desktop-full.webp" data-full="/assets/v3/careerpilot-desktop-full.jpg" data-full-mobile="/assets/v2/careerpilot-mobile-full.jpg" data-cap="CareerPilot AI V2 — authenticated workspace overview">
+            <button class="expand cp-shot" data-full-avif="/assets/v3/careerpilot-desktop-full.avif" data-full-webp="/assets/v3/careerpilot-desktop-full.webp" data-full="/assets/v3/careerpilot-desktop-full.jpg" data-full-mobile="/assets/v3/careerpilot-mobile-full.jpg" data-full-mobile-avif="/assets/v3/careerpilot-mobile-full.avif" data-full-mobile-webp="/assets/v3/careerpilot-mobile-full.webp" data-cap="CareerPilot AI V2 — authenticated workspace overview">
               <span class="ph cp-ph">
                 <picture>
-                  <source media="(max-width:700px)" type="image/avif" srcset="/assets/v2/careerpilot-mobile-480.avif 480w, /assets/v2/careerpilot-mobile-640.avif 640w, /assets/v2/careerpilot-mobile-800.avif 800w" sizes="76vw">
-                  <source media="(max-width:700px)" type="image/webp" srcset="/assets/v2/careerpilot-mobile-480.webp 480w, /assets/v2/careerpilot-mobile-640.webp 640w, /assets/v2/careerpilot-mobile-800.webp 800w" sizes="76vw">
-                  <source media="(max-width:700px)" srcset="/assets/v2/careerpilot-mobile-800.jpg">
+                  <source media="(max-width:700px)" type="image/avif" srcset="/assets/v3/careerpilot-mobile-480.avif 480w, /assets/v3/careerpilot-mobile-640.avif 640w, /assets/v3/careerpilot-mobile-800.avif 800w" sizes="76vw">
+                  <source media="(max-width:700px)" type="image/webp" srcset="/assets/v3/careerpilot-mobile-480.webp 480w, /assets/v3/careerpilot-mobile-640.webp 640w, /assets/v3/careerpilot-mobile-800.webp 800w" sizes="76vw">
+                  <source media="(max-width:700px)" srcset="/assets/v3/careerpilot-mobile-800.jpg">
                   <source type="image/avif" srcset="/assets/v3/careerpilot-desktop-480.avif 480w, /assets/v3/careerpilot-desktop-640.avif 640w, /assets/v3/careerpilot-desktop-800.avif 800w, /assets/v3/careerpilot-desktop-1280.avif 1280w" sizes="(max-width:860px) 76vw, 37vw">
                   <source type="image/webp" srcset="/assets/v3/careerpilot-desktop-480.webp 480w, /assets/v3/careerpilot-desktop-640.webp 640w, /assets/v3/careerpilot-desktop-800.webp 800w, /assets/v3/careerpilot-desktop-1280.webp 1280w" sizes="(max-width:860px) 76vw, 37vw">
                   <img src="/assets/v3/careerpilot-desktop-800.jpg" alt="The CareerPilot AI V2 workspace overview: a 100% profile-truth score at revision rev_5, 105 saved roles, one studio packet in review, the next recommended packet to prepare, an Executive Export Standard panel carrying a binding hash, and the human-approved-only governance gate." width="1831" height="918" loading="lazy" decoding="async" class="sh">
@@ -1914,7 +1914,14 @@ img.sh.loaded{opacity:1}
     var a=btn.getAttribute('data-full-avif'), w=btn.getAttribute('data-full-webp'),
         j=btn.getAttribute('data-full');
     var m=btn.getAttribute('data-full-mobile');
-    if(m && window.matchMedia('(max-width:700px)').matches) return Promise.resolve(m);
+    if(m && window.matchMedia('(max-width:700px)').matches){
+      /* Negotiate on mobile too. The mobile JPEG full is ~3.7x its AVIF, and it
+         was being handed unconditionally to the connection least able to afford
+         it; fall back to the JPEG when the modern attributes are absent. */
+      a=btn.getAttribute('data-full-mobile-avif');
+      w=btn.getAttribute('data-full-mobile-webp');
+      j=m;
+    }
     return probeAvif().then(function(ok){
       if(ok && a) return a;
       if(fmt==='webp' && w) return w;
