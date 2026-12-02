@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Onwe Francis Chiemerie","jobTitle":"Regulatory Affairs Officer & Systems Architect","url":"https://onwefrancis.pages.dev/","email":"francis.onwe@outlook.com","telephone":"+2348128828214","address":{"@type":"PostalAddress","addressLocality":"Lagos","addressCountry":"NG"},"alumniOf":"Federal University of Technology, Owerri","knowsAbout":["Regulatory compliance software","NAFDAC regulatory affairs","Document architecture","Full-stack web engineering"]}
 </script>
@@ -46,7 +46,7 @@
   --canvas-recessed:#F3F2EE;
   --hairline-card:#E2E5E1;
   --radius:14px;
-  --dock-overhang:120px;
+  --dock-overhang:64px;
   --radius-sm:10px;
   --shadow-1:0 1px 2px rgba(13,27,21,.04), 0 1px 3px rgba(13,27,21,.03);
   --shadow-2:0 2px 4px rgba(13,27,21,.04), 0 6px 16px -4px rgba(13,27,21,.06);
@@ -124,7 +124,7 @@ p{margin:0;max-width:62ch}
 .mono,code,kbd,samp,table,th,td,
 .metric b,.dk-m b,.chip,.chip-d,.card-num,.eyebrow,.pill,.frame-url,
 .reg-meta,.reg-foot,.a4-ref,.a4-tbl,.tbl,.stackrow span,
-#hashOut,#clock,.dock-tag{font-variant-numeric:tabular-nums lining-nums}
+#hashOut,#clock{font-variant-numeric:tabular-nums lining-nums}
 a{color:inherit}
 img{max-width:100%;display:block}
 button{font:inherit;cursor:pointer}
@@ -233,11 +233,17 @@ button{font:inherit;cursor:pointer}
    product dock straddling the boundary.
    ============================================================ */
 .hero{
-  position:relative;z-index:2;overflow:visible;display:flow-root;
+  /* overflow-x:clip contains the ambient orbs, which bleed ~15% past the stage
+     and otherwise push the document 18-79px wide at narrow viewports. The y
+     axis stays visible so the dock can still overhang the seam, and `clip`
+     (unlike hidden/auto) creates no scroll container, so sticky positioning
+     elsewhere on the page is untouched. */
+  position:relative;z-index:2;overflow-x:clip;overflow-y:visible;display:flow-root;
   background:var(--obsidian);color:#E2E8F0;
   padding:112px 0 0;
 }
 @media(min-width:768px){.hero{padding-top:128px}}
+@media(min-width:1024px){:root{--dock-overhang:96px}}
 /* The atmosphere layers are clipped here, not on .hero, so the product dock
    can physically overhang the bottom edge into the light section below. */
 .hero-atmos{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
@@ -250,9 +256,9 @@ button{font:inherit;cursor:pointer}
 .hero::before{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-image:
-    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
-  background-size:64px 64px;
+    linear-gradient(rgba(255,255,255,.036) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.036) 1px,transparent 1px);
+  background-size:48px 48px;
   -webkit-mask-image:radial-gradient(ellipse 94% 74% at 50% 16%,#000 36%,transparent 82%);
   mask-image:radial-gradient(ellipse 94% 74% at 50% 16%,#000 36%,transparent 82%);
 }
@@ -270,10 +276,21 @@ button{font:inherit;cursor:pointer}
 /* layer 3 — oversized tonal ringswipe watermark */
 .hero-wm{
   position:absolute;z-index:0;pointer-events:none;
-  right:-6vw;top:-3vw;width:min(720px,60vw);height:auto;opacity:.05;
+  right:-6vw;top:-3vw;width:min(720px,60vw);height:auto;opacity:.065;
 }
 .hero-in{position:relative;z-index:2}
 .hero-l{max-width:44rem}
+/* Desktop: 12-column asymmetric split, copy left 6 / stage right 6.
+   The grid is items-center, but the stage is explicitly bottom-anchored
+   (align-self:end). Centring it would make the overhang depend on how much
+   taller one column happens to be -- overhang = 96 - (heightDelta / 2) -- so a
+   font swap or an extra headline line would silently change how far the dock
+   crosses the seam. End-anchoring makes the bridge deterministic. */
+@media(min-width:1024px){
+  .hero-in{display:grid;grid-template-columns:repeat(12,1fr);align-items:center;column-gap:clamp(28px,3vw,52px)}
+  .hero-l{grid-column:span 6;max-width:none}
+  .hero-stage{grid-column:span 6;align-self:end;margin-top:0}
+}
 
 .pill{
   display:inline-flex;align-items:center;gap:9px;
@@ -289,51 +306,100 @@ button{font:inherit;cursor:pointer}
 
 h1.hero-h{
   font-family:var(--display);font-weight:800;
-  font-size:clamp(2.65rem,5.2vw,4.5rem);line-height:1.04;letter-spacing:-.035em;
+  font-size:clamp(2.65rem,4.8vw,4.35rem);line-height:1.04;letter-spacing:-.035em;
   color:#F8FAFC;margin:26px 0 0;text-wrap:balance;max-width:19ch;
 }
 .hero-h .h-serif{color:#E8B84B}
-.hero-sub{margin-top:24px;font-size:1.0625rem;line-height:1.65;color:#CBD5E1;max-width:58ch}
+.hero-sub{margin-top:24px;font-size:1.0625rem;line-height:1.65;color:#CBD5E1;max-width:54ch}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
 .hero-cta .btn{padding:14px 22px;font-size:.9375rem}
 
-/* ---------- floating glassmorphic bridging stage ----------
-   The dock is a real overlap, not a painted seam: the obsidian hero stops
-   --dock-overhang above the dock's bottom edge, the dock is pulled across the
-   boundary with a negative margin, and #solutions pads down to clear it. */
-.dock-wrap{
+/* ---------- floating product stage ----------
+   Three deliberately separate layers:
+     .hero-stage     static positioning context + the negative bridging margin
+     .levitate-shell owns the continuous float -- CSS transform, never touched by JS
+     .tilt-card      owns the cursor tilt      -- JS transform, never animated by CSS
+   Merging the two transforms onto one element is the classic failure here: each
+   write clobbers the other and the float freezes the first time the cursor
+   enters the card. The ground shadow runs the same 4s clock so lift and contact
+   read as one physical object. */
+.hero-stage{
   position:relative;z-index:3;margin-top:72px;
   margin-bottom:calc(var(--dock-overhang) * -1);
 }
-/* ambient emerald-and-brass light bloom the frosted glass refracts */
-.dock-bloom{
-  position:absolute;inset:-14% 0 -10% 0;z-index:0;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 0%, rgba(22,163,74,.22), rgba(217,164,65,.08) 45%, transparent 72%);
-  animation:bloom 10s ease-in-out infinite;
-  will-change:opacity,transform;
+/* two ambient orbs behind the glass, so backdrop-filter has something vivid to
+   refract rather than flat obsidian */
+.stage-orb{
+  position:absolute;z-index:0;pointer-events:none;border-radius:50%;
+  animation:orbBreathe 10s ease-in-out infinite;will-change:opacity,transform;
 }
-@keyframes bloom{
-  0%,100%{opacity:.72;transform:scaleY(1)}
-  50%    {opacity:1;  transform:scaleY(1.07)}
+.orb-emerald{left:-15%;right:32%;top:-18%;bottom:38%;
+  background:radial-gradient(circle at 50% 50%,rgba(16,185,129,.28),rgba(16,185,129,.07) 55%,transparent 72%)}
+.orb-brass{left:28%;right:-15%;top:32%;bottom:-16%;animation-delay:-5s;
+  background:radial-gradient(circle at 50% 50%,rgba(217,164,65,.22),rgba(217,164,65,.06) 55%,transparent 72%)}
+@keyframes orbBreathe{
+  0%,100%{opacity:.78;transform:scale(1)}
+  50%    {opacity:1;transform:scale(1.07)}
 }
-@media(prefers-reduced-motion:reduce){.dock-bloom{animation:none;opacity:.86}}
-.dock{
-  position:relative;z-index:1;border-radius:20px;overflow:hidden;
-  /* rgba(10,26,19,.56) is the specified glass; it only holds while the panel is
-     over the obsidian hero. The lower third crosses onto #FAFAF8, where 56% alpha
-     composites to a pale grey-green and sinks the caption to ~1.9:1, so density
-     ramps up across the seam. Blur, border, radius and shadow are unchanged. */
-  background:linear-gradient(180deg,
-      rgba(10,26,19,.56) 0%, rgba(10,26,19,.56) 52%,
-      rgba(8,22,16,.74) 78%, rgba(7,21,15,.84) 100%);
-  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
-  border:1px solid rgba(255,255,255,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),
-             0 32px 64px -12px rgba(4,16,11,.55),
-             0 12px 28px -8px rgba(4,16,11,.28);
+
+/* levitation — this element's transform belongs to CSS alone */
+@keyframes levitateFloat{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%    {transform:translate3d(0,-18px,0)}
 }
-.dock-head{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:15px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
-.dock-tag{font-family:var(--mono);font-size:.6875rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#8FA698}
+.levitate-shell{
+  position:relative;z-index:1;
+  animation:levitateFloat 4s ease-in-out infinite;
+  will-change:transform;
+}
+/* elliptical ground shadow — tightens and fades as the card lifts away */
+@keyframes shadowPulse{
+  0%,100%{transform:scale(1);opacity:.55}
+  50%    {transform:scale(.84);opacity:.26}
+}
+.levitate-shadow{
+  position:absolute;z-index:0;left:5%;right:5%;bottom:-34px;height:54px;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(4,16,11,.65) 0%,transparent 72%);
+  filter:blur(14px);
+  animation:shadowPulse 4s ease-in-out infinite;
+  will-change:transform,opacity;
+}
+/* user-facing pause; same state the JS sets when reduced motion is requested */
+.hero-stage[data-float-paused="true"] .levitate-shell,
+.hero-stage[data-float-paused="true"] .levitate-shadow,
+.hero-stage[data-float-paused="true"] .stage-orb{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  .levitate-shell{animation:none}
+  .levitate-shadow{animation:none;opacity:.42;transform:scale(.92)}
+  .stage-orb{animation:none;opacity:.9}
+  .tilt-card{transition:none}
+}
+
+/* the frosted glass itself — the ONLY element JS writes `transform` to */
+.tilt-card{
+  transform:perspective(1200px) rotateX(0deg) rotateY(0deg);
+  transition:transform 180ms ease-out;
+  background:rgba(10,28,20,.56);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),
+             0 38px 80px -16px rgba(4,16,11,.58),
+             0 14px 32px -10px rgba(4,16,11,.32);
+}
+.dock{position:relative;z-index:1;overflow:hidden}
+.dock-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.float-toggle{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  font-family:var(--mono);font-size:.625rem;font-weight:500;letter-spacing:.12em;
+  text-transform:uppercase;color:#A9BDB2;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  border-radius:999px;padding:6px 12px 6px 10px;
+  transition:color .2s var(--ease),border-color .2s var(--ease),background .2s var(--ease);
+}
+.float-toggle:hover{color:#F8FAFC;border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.08)}
+.float-toggle .fdot{width:6px;height:6px;border-radius:50%;background:#4ADE80;flex:none;box-shadow:0 0 0 3px rgba(74,222,128,.16)}
+.float-toggle[aria-pressed="false"] .fdot{background:#94A3B8;box-shadow:0 0 0 3px rgba(148,163,184,.14)}
 .dock-body{padding:18px}
 .dock .stack-tabs{margin-bottom:0;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
 .dock .stack-tabs button{color:#A9BDB2;font-size:.78125rem}
@@ -343,26 +409,34 @@ h1.hero-h{
 .dock .demo-tag::before{background:var(--brass-dark)}
 /* denser than the frame: this strip overhangs onto #FAFAF8 and must stay dark */
 .dock-metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.1);background:rgba(6,20,14,.78)}
-.dk-m{padding:18px 20px;border-right:1px solid rgba(255,255,255,.07)}
+.dk-m{padding:28px 14px;border-right:1px solid rgba(255,255,255,.07)}
 .dk-m:last-child{border-right:0}
+/* no white-space:nowrap — in the 6-column stage the dock is ~560px, so a
+   4-up strip gives each value ~112px of content box. `21 CFR Pt. 11` fits on
+   one line there and wraps to two at narrower split widths instead of
+   overflowing the card. */
 .dk-m b{
-  display:block;font-family:var(--mono);font-weight:500;
-  font-size:clamp(1.0625rem,1.5vw,1.375rem);color:#F8FAFC;
-  letter-spacing:-.02em;line-height:1.15;white-space:nowrap;
+  display:block;font-family:var(--mono);font-weight:600;
+  font-size:.875rem;color:#F8FAFC;
+  letter-spacing:-.01em;line-height:1.25;
 }
-.dk-m span{display:block;margin-top:7px;font-size:.75rem;line-height:1.45;color:#94A3B8}
+.dk-m span{display:block;margin-top:6px;font-size:.6875rem;line-height:1.4;color:#94A3B8}
+/* full-width dock below the split: the strip can breathe again */
+@media(max-width:1023px){
+  .dk-m{padding:18px 20px}
+  .dk-m b{font-size:clamp(1.0625rem,1.5vw,1.375rem);letter-spacing:-.02em}
+  .dk-m span{margin-top:7px;font-size:.75rem;line-height:1.45}
+}
 
 @media(max-width:980px){
-  :root{--dock-overhang:175px}
   h1.hero-h{max-width:none}
-  .dock-wrap{margin-top:52px}
+  .hero-stage{margin-top:52px}
   .dock-metrics{grid-template-columns:1fr 1fr}
   .dk-m{border-bottom:1px solid rgba(255,255,255,.07)}
   .dk-m:nth-child(2n){border-right:0}
   .dk-m:nth-last-child(-n+2){border-bottom:0}
 }
 @media(max-width:560px){
-  :root{--dock-overhang:165px}
   .dock-body{padding:13px}
   .dock-head{padding:13px}
   .dk-m{padding:15px 14px}
@@ -794,7 +868,7 @@ img.sh.loaded{opacity:1}
    SURFACE DEPTH — tonal rhythm across the stone-white body
    Canvas #FAFAF8, recessed bands #F3F2EE, elevated cards #FFFFFF.
    ============================================================ */
-#solutions{border-top:0;padding-top:calc(var(--dock-overhang) + 80px)}
+#solutions{border-top:0;padding-top:calc(var(--dock-overhang) + 72px)}
 #work,#principal{background:var(--canvas-recessed);border-top:1px solid #E7E6E1}
 #work .card,#principal .card,#work .spec-card,#principal .spec-card{box-shadow:var(--shadow-card)}
 #studio,#contact{background:var(--canvas)}
@@ -802,7 +876,7 @@ img.sh.loaded{opacity:1}
 
 @media(max-width:420px){
   .dock .stack-tabs button{font-size:.6875rem;padding:7px 9px}
-  .dock-tag{font-size:.625rem}
+  .float-toggle{font-size:.5625rem;padding:5px 10px 5px 9px}
 }
 </style>
 </head>
@@ -880,20 +954,23 @@ img.sh.loaded{opacity:1}
         <a class="btn btn-glass" href="/assets/Onwe-Francis-Chiemerie-Resume.pdf">Download Capability Brief</a>
       </div>
     </div>
-  </div>
 
-  <!-- floating glassmorphic stage — physically straddles the obsidian/stone boundary -->
-  <div class="dock-wrap">
-    <div class="wrap">
-      <div class="dock-bloom" aria-hidden="true"></div>
-      <div class="dock">
-        <div class="dock-head">
+    <!-- floating glassmorphic stage — straddles the obsidian/stone boundary -->
+    <div class="hero-stage" id="heroStage" data-float-paused="false">
+      <div class="stage-orb orb-emerald" aria-hidden="true"></div>
+      <div class="stage-orb orb-brass" aria-hidden="true"></div>
+      <div class="levitate-shadow" aria-hidden="true"></div>
+      <div class="levitate-shell">
+        <div class="dock tilt-card" id="tiltCard">
+          <div class="dock-head">
           <div class="stack-tabs" role="tablist" aria-label="Proof artefacts" id="heroTabs">
             <span class="tab-ind" id="heroInd" aria-hidden="true"></span>
             <button role="tab" aria-selected="true" aria-controls="hp1" id="ht1">NCI RIMS Register</button>
             <button role="tab" aria-selected="false" aria-controls="hp2" id="ht2">A4 Document</button>
           </div>
-          <span class="dock-tag">Live specimen · representative data</span>
+          <button type="button" class="float-toggle" id="floatToggle" aria-pressed="true">
+            <span class="fdot" aria-hidden="true"></span><span class="ftxt">Float Motion: Active</span>
+          </button>
         </div>
 
         <div class="dock-body">
@@ -957,11 +1034,12 @@ img.sh.loaded{opacity:1}
       </div>
         </div>
 
-        <div class="dock-metrics">
-          <div class="dk-m"><b>100+</b><span>NAFDAC Records</span></div>
-          <div class="dk-m"><b>5</b><span>Shipped Systems</span></div>
-          <div class="dk-m"><b>90+ Days</b><span>Renewal Lead</span></div>
-          <div class="dk-m"><b>21 CFR Pt. 11</b><span>Audit Shape</span></div>
+          <div class="dock-metrics">
+            <div class="dk-m"><b>100+</b><span>NAFDAC Records</span></div>
+            <div class="dk-m"><b>5</b><span>Shipped Systems</span></div>
+            <div class="dk-m"><b>90+ Days</b><span>Renewal Lead</span></div>
+            <div class="dk-m"><b>21 CFR Pt. 11</b><span>Audit Shape</span></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1673,6 +1751,46 @@ img.sh.loaded{opacity:1}
 
   tabs('#heroTabs','#heroInd');
   tabs('#conTabs','#conInd');
+
+  /* ---------- floating product stage ----------
+     Two transforms, two elements, on purpose. The levitation keyframes own
+     .levitate-shell; this code only ever writes to .tilt-card. If both lived on
+     one node the style attribute would win and the float would stop dead the
+     first time the pointer entered the card. */
+  (function(){
+    var stage=$('#heroStage'), card=$('#tiltCard'), btn=$('#floatToggle');
+    if(!stage) return;
+    var label = btn && $('.ftxt', btn);
+
+    function setFloat(on, text){
+      stage.setAttribute('data-float-paused', on ? 'false' : 'true');
+      if(btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if(label) label.textContent = text || ('Float Motion: ' + (on ? 'Active' : 'Paused'));
+    }
+    if(btn) btn.addEventListener('click', function(){
+      setFloat(stage.getAttribute('data-float-paused') === 'true');
+    });
+    /* Reduced motion: the CSS already stops the animation; mirror it in the
+       control so the label never claims motion the user cannot see. */
+    if(reduce) setFloat(false, 'Float Motion: Off');
+
+    /* desktop cursor tilt, +/-4deg, pointer devices only */
+    var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if(!fine || reduce || !card) return;
+    var MAX=4, raf=0, ry=0, rx=0;
+    function paint(){ raf=0; card.style.transform='perspective(1200px) rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg)'; }
+    card.addEventListener('pointermove', function(e){
+      if(e.pointerType && e.pointerType!=='mouse') return;
+      var r=card.getBoundingClientRect();
+      ry = ((e.clientX-r.left)/r.width  - .5) *  2 * MAX;
+      rx = ((e.clientY-r.top )/r.height - .5) * -2 * MAX;
+      if(!raf) raf=requestAnimationFrame(paint);
+    }, {passive:true});
+    card.addEventListener('pointerleave', function(){
+      if(raf){ cancelAnimationFrame(raf); raf=0; }
+      card.style.transform='perspective(1200px) rotateX(0deg) rotateY(0deg)';
+    });
+  })();
 
   /* ---------- before/after document toggle ---------- */
   tabs('#baSeg','#baInd',function(btn){
