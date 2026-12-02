@@ -46,6 +46,7 @@
   --canvas-recessed:#F3F2EE;
   --hairline-card:#E2E5E1;
   --radius:14px;
+  --dock-overhang:120px;
   --radius-sm:10px;
   --shadow-1:0 1px 2px rgba(13,27,21,.04), 0 1px 3px rgba(13,27,21,.03);
   --shadow-2:0 2px 4px rgba(13,27,21,.04), 0 6px 16px -4px rgba(13,27,21,.06);
@@ -232,10 +233,14 @@ button{font:inherit;cursor:pointer}
    product dock straddling the boundary.
    ============================================================ */
 .hero{
-  position:relative;isolation:isolate;overflow:hidden;
+  position:relative;z-index:2;overflow:visible;display:flow-root;
   background:var(--obsidian);color:#E2E8F0;
-  padding:88px 0 0;
+  padding:112px 0 0;
 }
+@media(min-width:768px){.hero{padding-top:128px}}
+/* The atmosphere layers are clipped here, not on .hero, so the product dock
+   can physically overhang the bottom edge into the light section below. */
+.hero-atmos{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
 /* layer 1 — radial emerald spotlight behind the focal zone */
 .hero::after{
   content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -292,19 +297,40 @@ h1.hero-h{
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
 .hero-cta .btn{padding:14px 22px;font-size:.9375rem}
 
-/* ---------- bridging product dock ---------- */
-.dock-bleed{
-  position:relative;z-index:2;margin-top:72px;
-  background:linear-gradient(180deg,var(--obsidian) 0 46%,var(--canvas) 46% 100%);
+/* ---------- floating glassmorphic bridging stage ----------
+   The dock is a real overlap, not a painted seam: the obsidian hero stops
+   --dock-overhang above the dock's bottom edge, the dock is pulled across the
+   boundary with a negative margin, and #solutions pads down to clear it. */
+.dock-wrap{
+  position:relative;z-index:3;margin-top:72px;
+  margin-bottom:calc(var(--dock-overhang) * -1);
 }
+/* ambient emerald-and-brass light bloom the frosted glass refracts */
+.dock-bloom{
+  position:absolute;inset:-14% 0 -10% 0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%, rgba(22,163,74,.22), rgba(217,164,65,.08) 45%, transparent 72%);
+  animation:bloom 10s ease-in-out infinite;
+  will-change:opacity,transform;
+}
+@keyframes bloom{
+  0%,100%{opacity:.72;transform:scaleY(1)}
+  50%    {opacity:1;  transform:scaleY(1.07)}
+}
+@media(prefers-reduced-motion:reduce){.dock-bloom{animation:none;opacity:.86}}
 .dock{
-  position:relative;border-radius:18px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(10,32,22,.94),rgba(4,16,11,.97));
-  border:1px solid rgba(255,255,255,.1);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  box-shadow:0 1px 0 rgba(255,255,255,.07) inset,
-             0 40px 90px -30px rgba(4,16,11,.6),
-             0 12px 32px -12px rgba(4,16,11,.38);
+  position:relative;z-index:1;border-radius:20px;overflow:hidden;
+  /* rgba(10,26,19,.56) is the specified glass; it only holds while the panel is
+     over the obsidian hero. The lower third crosses onto #FAFAF8, where 56% alpha
+     composites to a pale grey-green and sinks the caption to ~1.9:1, so density
+     ramps up across the seam. Blur, border, radius and shadow are unchanged. */
+  background:linear-gradient(180deg,
+      rgba(10,26,19,.56) 0%, rgba(10,26,19,.56) 52%,
+      rgba(8,22,16,.74) 78%, rgba(7,21,15,.84) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),
+             0 32px 64px -12px rgba(4,16,11,.55),
+             0 12px 28px -8px rgba(4,16,11,.28);
 }
 .dock-head{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:15px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
 .dock-tag{font-family:var(--mono);font-size:.6875rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#8FA698}
@@ -315,7 +341,8 @@ h1.hero-h{
 .dock .tab-ind{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 0 1px rgba(217,164,65,.5),0 6px 14px -6px rgba(4,16,11,.6)}
 .dock .demo-tag{color:#9FB3A8}
 .dock .demo-tag::before{background:var(--brass-dark)}
-.dock-metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02)}
+/* denser than the frame: this strip overhangs onto #FAFAF8 and must stay dark */
+.dock-metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.1);background:rgba(6,20,14,.78)}
 .dk-m{padding:18px 20px;border-right:1px solid rgba(255,255,255,.07)}
 .dk-m:last-child{border-right:0}
 .dk-m b{
@@ -326,16 +353,16 @@ h1.hero-h{
 .dk-m span{display:block;margin-top:7px;font-size:.75rem;line-height:1.45;color:#94A3B8}
 
 @media(max-width:980px){
-  .hero{padding-top:64px}
+  :root{--dock-overhang:175px}
   h1.hero-h{max-width:none}
-  .dock-bleed{margin-top:52px}
+  .dock-wrap{margin-top:52px}
   .dock-metrics{grid-template-columns:1fr 1fr}
   .dk-m{border-bottom:1px solid rgba(255,255,255,.07)}
   .dk-m:nth-child(2n){border-right:0}
   .dk-m:nth-last-child(-n+2){border-bottom:0}
 }
 @media(max-width:560px){
-  .hero{padding-top:52px}
+  :root{--dock-overhang:165px}
   .dock-body{padding:13px}
   .dock-head{padding:13px}
   .dk-m{padding:15px 14px}
@@ -371,7 +398,7 @@ h1.hero-h{
 /* RIMS register mini-UI */
 .reg{font-size:12px}
 .reg-top{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--hairline)}
-.reg-top b{font-family:var(--display);font-size:13.5px;letter-spacing:-.01em}
+.reg-top b{font-family:var(--display);font-size:13.5px;letter-spacing:-.01em;color:var(--ink)}
 .reg-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:11px 15px;border-bottom:1px solid #F1F2F4}
 .reg-row:last-child{border-bottom:0}
 .reg-name{font-weight:600;font-size:12.5px;color:var(--ink);letter-spacing:-.01em}
@@ -491,8 +518,8 @@ h1.hero-h{
 .a4{background:#fff;color:#1a1a1a;border-radius:8px;padding:26px 28px;font-size:10.5px;line-height:1.62;min-height:330px;box-shadow:var(--shadow-3)}
 .a4-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.5px solid #D9531B;padding-bottom:11px;margin-bottom:15px}
 .a4-head b{font-family:var(--display);font-size:13px;color:#111;letter-spacing:-.02em;display:block}
-.a4-head span{font-size:8.5px;color:#777;display:block;margin-top:2px;line-height:1.45}
-.a4-ref{font-family:var(--mono);font-size:8.5px;color:#888;text-align:right;line-height:1.6}
+.a4-head span{font-size:8.5px;color:#475569;display:block;margin-top:2px;line-height:1.45}
+.a4-ref{font-family:var(--mono);font-size:8.5px;color:#5B6472;text-align:right;line-height:1.6}
 .a4 .a4-subj{font-family:var(--display);font-size:11.5px;font-weight:700;margin:0 0 9px;letter-spacing:-.01em;color:#111}
 .a4 p{margin:0 0 8px;color:#333}
 .a4-tbl{width:100%;border-collapse:collapse;margin:11px 0;font-size:9.5px}
@@ -500,7 +527,7 @@ h1.hero-h{
 .a4-tbl td{padding:5px 7px;border:1px solid #EDEAE2;color:#222}
 .a4-sign{margin-top:18px;padding-top:11px;border-top:1px solid #EDEAE2;display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
 .a4-sign .sig{font-family:var(--sans);font-size:8.5px;color:#555;line-height:1.7}
-.a4-qr{width:46px;height:46px;border:1px solid #E6E2D8;border-radius:3px;display:grid;place-items:center;font-family:var(--mono);font-size:6px;color:#aaa;text-align:center;line-height:1.3;flex:none}
+.a4-qr{width:46px;height:46px;border:1px solid #E6E2D8;border-radius:3px;display:grid;place-items:center;font-family:var(--mono);font-size:6px;color:#6B7280;text-align:center;line-height:1.3;flex:none}
 @media(max-width:720px){.studio{grid-template-columns:1fr}.sku{flex-direction:row;flex-wrap:wrap}.sku button{flex:1;min-width:130px}}
 
 /* verifier */
@@ -767,7 +794,7 @@ img.sh.loaded{opacity:1}
    SURFACE DEPTH — tonal rhythm across the stone-white body
    Canvas #FAFAF8, recessed bands #F3F2EE, elevated cards #FFFFFF.
    ============================================================ */
-#solutions{border-top:0;padding-top:78px}
+#solutions{border-top:0;padding-top:calc(var(--dock-overhang) + 80px)}
 #work,#principal{background:var(--canvas-recessed);border-top:1px solid #E7E6E1}
 #work .card,#principal .card,#work .spec-card,#principal .spec-card{box-shadow:var(--shadow-card)}
 #studio,#contact{background:var(--canvas)}
@@ -833,13 +860,15 @@ img.sh.loaded{opacity:1}
 
 <!-- ======================= HERO ======================= -->
 <section class="hero">
-  <div class="hero-ticks" aria-hidden="true"></div>
-  <svg class="hero-wm" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <div class="hero-atmos" aria-hidden="true">
+  <div class="hero-ticks"></div>
+  <svg class="hero-wm" viewBox="0 0 100 100" focusable="false">
     <circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width=".7" stroke-dasharray="2 5"/>
     <circle cx="50" cy="50" r="35" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="13 8"/>
     <circle cx="50" cy="50" r="23" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="9 7"/>
     <rect x="6" y="46.8" width="70" height="3" fill="#fff" transform="rotate(-28 50 50)"/>
   </svg>
+  </div>
 
   <div class="wrap hero-in">
     <div class="hero-l">
@@ -853,9 +882,10 @@ img.sh.loaded{opacity:1}
     </div>
   </div>
 
-  <!-- bridging product dock — straddles the obsidian/stone boundary -->
-  <div class="dock-bleed">
+  <!-- floating glassmorphic stage — physically straddles the obsidian/stone boundary -->
+  <div class="dock-wrap">
     <div class="wrap">
+      <div class="dock-bloom" aria-hidden="true"></div>
       <div class="dock">
         <div class="dock-head">
           <div class="stack-tabs" role="tablist" aria-label="Proof artefacts" id="heroTabs">
