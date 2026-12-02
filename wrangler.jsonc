@@ -4,8 +4,7 @@
   "main": "worker/index.mjs",
   "assets": {
     "directory": "./site",
-    // The worker needs this binding to serve site/404.html on a miss instead of
-    // carrying its own inlined copy of the page.
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
   }
 }
