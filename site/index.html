@@ -37,7 +37,7 @@
   --obsidian-2:#071a12;
   --ink:#0D1B15;
   --body:#475569;
-  --muted:#6B7280;
+  --muted:#616876;
   --emerald:#166534;
   --emerald-soft:#ECFDF3;
   --emerald-line:#BBF7D0;
@@ -139,9 +139,12 @@ button{font:inherit;cursor:pointer}
 .nav-toggle[aria-expanded="true"] span::before{transform:translateY(5.5px) rotate(45deg)}
 .nav-toggle[aria-expanded="true"] span::after{transform:translateY(-5.5px) rotate(-45deg)}
 .drawer{display:none;border-bottom:1px solid var(--hairline);background:var(--surface);overflow:hidden;max-height:0;transition:max-height .3s var(--ease)}
-.drawer.open{max-height:460px}
+/* The drawer lives INSIDE the sticky header so it travels with it. As a static
+   sibling it stayed at its document position and was invisible once scrolled. */
+.drawer.open{max-height:min(460px, calc(100vh - 68px));overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow-2)}
+@supports (height:100dvh){.drawer.open{max-height:min(460px, calc(100dvh - 68px))}}
 .drawer-in{padding:14px var(--pad) 22px;display:flex;flex-direction:column;gap:2px}
-.drawer-in a{text-decoration:none;color:var(--ink);font-size:15.5px;font-weight:500;padding:12px 2px;border-bottom:1px solid var(--hairline)}
+.drawer-in > a{text-decoration:none;color:var(--ink);font-size:15.5px;font-weight:500;padding:12px 2px;border-bottom:1px solid var(--hairline)}
 .drawer-cta{display:flex;gap:10px;margin-top:16px}
 .drawer-cta .btn{flex:1}
 @media(max-width:1040px){
@@ -228,7 +231,7 @@ h1.hero-h{font-size:clamp(34px,4.9vw,58px);line-height:1.04;margin:22px 0 0;lett
 .chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.05em;padding:4px 8px;border-radius:5px;white-space:nowrap;text-transform:uppercase}
 .chip-ok{background:var(--emerald-soft);color:var(--emerald);border:1px solid var(--emerald-line)}
 .chip-warn{background:#FEF6E7;color:#B45309;border:1px solid #FDE2B5}
-.chip-mut{background:#F3F4F6;color:#6B7280;border:1px solid #E5E7EB}
+.chip-mut{background:#F3F4F6;color:#616876;border:1px solid #E5E7EB}
 .reg-foot{padding:10px 15px;background:#FCFCFB;border-top:1px solid var(--hairline);font-family:var(--mono);font-size:9.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
 .demo-tag{
   display:inline-flex;align-items:flex-start;gap:7px;margin-top:11px;font-family:var(--sans);
@@ -523,7 +526,8 @@ h1.hero-h{font-size:clamp(34px,4.9vw,58px);line-height:1.04;margin:22px 0 0;lett
 .house::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:radial-gradient(ellipse 70% 100% at 100% 50%,#000,transparent 70%);mask-image:radial-gradient(ellipse 70% 100% at 100% 50%,#000,transparent 70%)}
 .house-in{position:relative}
 .house p{font-family:var(--display);font-size:clamp(18px,2.3vw,26px);line-height:1.46;color:#fff;font-weight:700;letter-spacing:-.025em;max-width:52ch}
-.house .eyebrow{margin-bottom:16px}
+.house .eyebrow{margin-bottom:16px;color:var(--brass-dark)}
+.house .eyebrow::before{background:var(--brass-dark)}
 @media(max-width:620px){.house{padding:32px 26px}}
 
 /* ============================================================
@@ -646,22 +650,22 @@ img.sh.loaded{opacity:1}
       <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="drawer" aria-label="Open menu"><span></span></button>
     </div>
   </div>
-</header>
-<div class="drawer" id="drawer">
-  <div class="drawer-in">
-    <a href="#solutions">Solutions</a>
-    <a href="#rims">Flagship RIMS</a>
-    <a href="#work">Shipped Systems</a>
-    <a href="#studio">Document Studio</a>
-    <a href="#principal">Credentials</a>
-    <a href="/resume">Résumé</a>
-    <div class="drawer-cta">
-      <a class="btn btn-ghost" href="/assets/Onwe-Francis-Chiemerie-Resume.pdf">Download CV</a>
-      <a class="btn btn-primary" href="#contact">Book a Walkthrough</a>
+
+  <div class="drawer" id="drawer">
+    <div class="drawer-in">
+      <a href="#solutions">Solutions</a>
+      <a href="#rims">Flagship RIMS</a>
+      <a href="#work">Shipped Systems</a>
+      <a href="#studio">Document Studio</a>
+      <a href="#principal">Credentials</a>
+      <a href="/resume">Résumé</a>
+      <div class="drawer-cta">
+        <a class="btn btn-ghost" href="/assets/Onwe-Francis-Chiemerie-Resume.pdf">Download CV</a>
+        <a class="btn btn-primary" href="#contact">Book a Walkthrough</a>
+      </div>
     </div>
   </div>
-</div>
-
+</header>
 <main id="main">
 
 <!-- ======================= HERO ======================= -->
