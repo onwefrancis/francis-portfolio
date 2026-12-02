@@ -1,12 +1,46 @@
-// onwe-home — assets-first worker; on any miss Cloudflare runs this
-// and we answer with the house 404 page (embedded, no binding lookup).
-const NOT_FOUND_HTML = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>404 \u2014 this door is locked \u00b7 ONWE</title>\n<link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">\n<style>\n  body{margin:0;background:#04100b;color:#fbfaf6;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;\n       display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:2rem}\n  .mark{width:88px;margin:0 auto 1.6rem}\n  h1{font-size:2.4rem;font-weight:800;letter-spacing:-0.02em;margin:0 0 .4rem}\n  .code{color:#e8b84b;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;letter-spacing:.35em;text-transform:uppercase;margin-bottom:.9rem}\n  p{color:#bfe3cf;font-size:.95rem;font-weight:300;max-width:26rem;margin:0 auto 2rem;line-height:1.65}\n  a{color:#e8b84b;text-decoration:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;border:1px solid #0b3527;\n    padding:.75rem 1.4rem;border-radius:.8rem;display:inline-block;margin:0 .4rem;transition:background .2s}\n  a:hover{background:#0b3527}\n  footer{position:fixed;bottom:1.4rem;left:0;right:0;text-align:center;color:#5a7567;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.68rem}\n</style>\n</head>\n<body>\n<div>\n  <svg class=\"mark\" viewBox=\"0 0 100 100\" aria-label=\"ONWE \u2014 Ringswipe\">\n    <circle cx=\"50\" cy=\"50\" r=\"35\" fill=\"none\" stroke=\"#bfe3cf\" stroke-width=\"6\" stroke-dasharray=\"13 8\"/>\n    <circle cx=\"50\" cy=\"50\" r=\"23\" fill=\"none\" stroke=\"#d9a441\" stroke-width=\"6\" stroke-dasharray=\"9 7\"/>\n    <rect x=\"6\" y=\"44.5\" width=\"70\" height=\"8\" fill=\"#e8b84b\" transform=\"rotate(-28 50 50)\"/>\n  </svg>\n  <div class=\"code\">Error 404</div>\n  <h1>This door is locked.</h1>\n  <p>The page you asked for is not in this house of works. Every room here owns its claims \u2014 this one simply isn't a room.</p>\n  <a href=\"/\">\u2190 Back to the house</a>\n  <a href=\"mailto:francis.onwe@outlook.com\">Report this</a>\n</div>\n<footer>Onwe Francis Chiemerie \u00a9 2026 \u00b7 ONWE \u2014 works that own their claims</footer>\n</body>\n</html>\n";
+// onwe-home — assets-first worker.
+//
+// Everything under ./site is served directly by Cloudflare's asset layer; this
+// handler only runs when nothing matched. It answers with the real
+// site/404.html fetched through the ASSETS binding.
+//
+// It used to carry its own copy of the 404 markup inlined as a string. That
+// made two sources of truth for one page and they drifted: site/404.html was
+// restyled onto the current design system while this file kept serving the
+// retired dark/gold version. Never inline page markup here.
 
 export default {
-  async fetch() {
-    return new Response(NOT_FOUND_HTML, {
+  async fetch(request, env) {
+    const origin = new URL(request.url).origin;
+
+    try {
+      // Ask for the extensionless form first: the asset router rewrites
+      // /404.html -> /404, and following that redirect costs a round trip.
+      let res = await env.ASSETS.fetch(new URL('/404', origin));
+
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get('location');
+        if (loc) res = await env.ASSETS.fetch(new URL(loc, origin));
+      }
+
+      if (res.ok) {
+        return new Response(await res.text(), {
+          status: 404,
+          headers: {
+            'content-type': 'text/html; charset=utf-8',
+            'cache-control': 'no-store',
+            'x-content-type-options': 'nosniff',
+          },
+        });
+      }
+    } catch {
+      // fall through to the text response below
+    }
+
+    // Only reached if the ASSETS binding is unavailable or 404.html is missing.
+    return new Response('404 — page not found. Visit https://onwefrancis.pages.dev/', {
       status: 404,
-      headers: { 'content-type': 'text/html; charset=utf-8' },
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
     });
   },
 };

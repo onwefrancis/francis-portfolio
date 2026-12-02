@@ -3,6 +3,9 @@
   "compatibility_date": "2025-09-01",
   "main": "worker/index.mjs",
   "assets": {
-    "directory": "./site"
+    "directory": "./site",
+    // The worker needs this binding to serve site/404.html on a miss instead of
+    // carrying its own inlined copy of the page.
+    "binding": "ASSETS"
   }
 }
